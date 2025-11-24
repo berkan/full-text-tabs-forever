@@ -1,0 +1,40 @@
+#!/usr/bin/env node
+import net from "node:net";
+
+const [,, sql, paramsArg] = process.argv;
+
+if (!sql) {
+  console.error("Usage: fttf-sql \"SELECT * FROM document limit 5;\" '[param1,param2]'\nSet FTTF_SQL_PORT/FTTF_SQL_HOST to match the host bridge if needed.");
+  process.exit(1);
+}
+
+let params = [];
+if (paramsArg) {
+  try {
+    params = JSON.parse(paramsArg);
+    if (!Array.isArray(params)) throw new Error("Params must be an array");
+  } catch (error) {
+    console.error(`Could not parse params: ${error instanceof Error ? error.message : String(error)}`);
+    process.exit(1);
+  }
+}
+
+const PORT = Number(process.env.FTTF_SQL_PORT || 7345);
+const HOST = process.env.FTTF_SQL_HOST || "127.0.0.1";
+
+const socket = net.createConnection({ host: HOST, port: PORT }, () => {
+  socket.write(JSON.stringify({ sql, params }) + "\n");
+});
+
+socket.setEncoding("utf8");
+
+socket.on("data", (chunk) => {
+  process.stdout.write(chunk);
+});
+
+socket.on("error", (error) => {
+  console.error(`Connection failed: ${error instanceof Error ? error.message : String(error)}`);
+  process.exit(1);
+});
+
+socket.on("end", () => process.exit(0));
