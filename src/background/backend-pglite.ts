@@ -150,6 +150,18 @@ export class PgLiteBackend implements Backend {
     };
   };
 
+  async waitForReady() {
+    await this.readyPromise;
+
+    if (this.error) {
+      throw this.error;
+    }
+
+    if (!this.dbReady || !this.db) {
+      throw new Error("PgLite db not ready");
+    }
+  }
+
   getPageStatus: Backend["getPageStatus"] = async (payload, sender) => {
     const { tab } = sender;
     let shouldIndex = tab?.url?.startsWith("http");

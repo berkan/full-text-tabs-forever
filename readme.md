@@ -57,6 +57,25 @@ This project uses `bun` as a unit testing framework, but not (currently) as a bu
 
 Or, `bun run test` if you prefer.
 
+# Native SQL CLI (Chrome)
+
+For ad-hoc, read-only SQL access from your shell, the extension exposes a native messaging bridge that executes `SELECT`/`WITH` queries through the live PgLite database. Setup steps:
+
+1. Install the native host manifest so Chrome can launch the bridge:
+   - Copy `scripts/fttf-sql-host.json` to Chrome's native messaging directory (e.g. `~/.config/google-chrome/NativeMessagingHosts/` on Linux or `~/Library/Application Support/Google/Chrome/NativeMessagingHosts/` on macOS).
+   - Replace `<YOUR_EXTENSION_ID>` with the ID from `chrome://extensions` and update the `path` to the absolute location of `scripts/fttf-sql-host.js` (ensure it is executable).
+2. Load the extension (development or web store build) and keep Chrome running so the service worker can connect to the host.
+3. From your shell, start a query using the helper script (defaults to `127.0.0.1:7345`):
+
+```bash
+scripts/fttf-sql "SELECT url, title FROM document LIMIT 5;"
+```
+
+You can point the scripts at a different host/port with `FTTF_SQL_HOST`/`FTTF_SQL_PORT`.
+
+For testing and packaging the Chrome build locally, run `bun run build:chrome`. The command produces `dist/` plus `fttf-chrome.zip`,
+which can be loaded as an unpacked extension or uploaded to the Chrome Web Store.
+
 # Note to self: Submitting a new version manually
 
 > How could this be automated?

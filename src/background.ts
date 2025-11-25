@@ -4,12 +4,15 @@ import { PgLiteBackend } from "./background/backend-pglite";
 import { log } from "./common/logs";
 import { debounce } from "./common/utils";
 import { BackendAdapter } from "./background/backend-adapter";
+import { NativeMessagingBridge } from "./background/native-messaging";
 
 // Although there were initially multiple adapters there is no mainly one.
 const adapter = new BackendAdapter({
   backend: new PgLiteBackend(),
   runtime: chrome.runtime,
 });
+
+new NativeMessagingBridge({ adapter });
 
 /**
  * Expose for debugging
