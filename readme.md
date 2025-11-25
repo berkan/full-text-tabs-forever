@@ -73,6 +73,9 @@ scripts/fttf-sql "SELECT url, title FROM document LIMIT 5;"
 
 You can point the scripts at a different host/port with `FTTF_SQL_HOST`/`FTTF_SQL_PORT`.
 
+For testing and packaging the Chrome build locally, run `bun run build:chrome`. The command produces `dist/` plus `fttf-chrome.zip`,
+which can be loaded as an unpacked extension or uploaded to the Chrome Web Store.
+
 # Note to self: Submitting a new version manually
 
 > How could this be automated?
